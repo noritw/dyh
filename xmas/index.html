@@ -39,6 +39,9 @@
   #name { position: absolute; top: -8px; left: 0; width: 348px; height: 72px; padding-right: 40px; font-size: 38px; line-height: 70px; font-weight: 700;
     letter-spacing: .06em; text-align: center; background: url(assets/img/ui_name.webp) 0 0 / 100% 100%; color: #fff; }
   #name:empty { display: none; }
+  #name:has(ruby) { font-size: 33px; line-height: 1; padding-top: 19px; }
+  #name ruby { ruby-align: center; }
+  #name rt { font-size: 16px; line-height: 1.15; letter-spacing: .02em; font-weight: 400; }
   #icon { position: absolute; left: -74px; bottom: -18px; width: 250px; height: 250px; display: none; }
   #text { position: absolute; inset: 0; padding: 78px 90px 0 190px; font-size: 44px; line-height: 1.5; letter-spacing: .02em; white-space: pre-wrap; color: #1b1b1b; }
   #window.icon #icon { display: block; }
@@ -146,17 +149,19 @@ const UI = {
         pitch1: "Want to know how these two got together?", pitch2: "Debug Your Heart on Steam: fully voiced in Mandarin, main story free. Planned for March 2027.",
         pitch3: "Want more days like this one?", pitch4: "That's what the After Story DLC is: the sugar-sweet everyday life of a couple.", again: "Play again", rotate: "Turn your phone sideways for the best view.", rotateOk: "Play anyway",
         kt: "Kyle", yt: "Emillia" },
-  ja: { sub: "Debug Your Heart　一周年", title: "取材", note: "フルボイス（中国語）　サウンドON・横画面推奨", start: "はじめる", loading: "読み込み中…",
+  ja: { sub: "Debug Your Heart　一周年", title: "取材", note: "フルボイス（台湾華語）　サウンドON・横画面推奨", start: "はじめる", loading: "読み込み中…",
         thanks: "一周年を一緒に過ごしてくれてありがとう。", steam: "Steamでウィッシュリストに追加",
-        pitch1: "二人はどうやって恋人になったのか？", pitch2: "Steam版『Debug Your Heart』　フルボイス（中国語）・本編無料　2027年3月発売予定",
+        pitch1: "二人はどうやって恋人になったのか？", pitch2: "Steam版『Debug Your Heart』　フルボイス（台湾華語）・本編無料　2027年3月発売予定",
         pitch3: "こんな二人をもっと見たい方へ", pitch4: "後日談DLCも、ちょうどこんな感じ。付き合ってからの甘々な日常です", again: "もう一度",
-        rotate: "横向きにすると遊びやすくなります", rotateOk: "このまま遊ぶ", kt: "紀天行", yt: "汪逸彤" },
+        rotate: "横向きにすると遊びやすくなります", rotateOk: "このまま遊ぶ", kt: "紀天行", yt: "汪逸彤",
+        langZh: "台湾華語", ruby: { kt: "ジー・ティエンシン", yt: "ワン・イートン" } },
 };
 let lang = (() => { const q = new URLSearchParams(location.search).get("lang"); if (UI[q]) return q;
   const n = (navigator.language || "").toLowerCase(); return n.startsWith("zh") ? "zh" : n.startsWith("ja") ? "ja" : "en"; })();
 function applyLang() {
   document.documentElement.lang = { zh: "zh-Hant-TW", en: "en", ja: "ja" }[lang];
   document.querySelectorAll("[data-t]").forEach(e => e.textContent = UI[lang][e.dataset.t]);
+  document.querySelector('[data-lang="zh"]').textContent = UI[lang].langZh || "中文";
   $("endLogo").src = `assets/img/logo_${lang}.webp`;
   document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
   $("start").textContent = ready ? UI[lang].start : UI[lang].loading;
@@ -305,7 +310,8 @@ async function showLine(s) {
   }
   if (s.who === "yt" && "yt" in s) setYt(s.yt, .2);
   w.style.display = "block"; w.classList.remove("done");
-  $("name").textContent = UI[lang][s.who];
+  const yomi = (UI[lang].ruby || {})[s.who];   // 日文名牌每次都標讀音（docs/Localization.md §4.1）
+  $("name").innerHTML = yomi ? `<ruby>${UI[lang][s.who]}<rt>${yomi}</rt></ruby>` : UI[lang][s.who];
   const icon = s.who === "kt" && s.icon && IMG["kt_" + s.icon];
   w.classList.toggle("icon", !!icon); if (icon) $("icon").src = icon.src;
   if (s.voice) playVoice(s.voice);
@@ -594,7 +600,7 @@ function draw() {
     }
     if (W.lineTime > 0 && W.lineId) {
       const l = G.lines[W.lineId], d = S.dialogueRect; panel(d, pc);
-      const who = lang === "en" ? (l.who === "紀天行" ? "Kyle" : "Emillia") : l.who;
+      const id = l.who === "紀天行" ? "kt" : "yt", yomi = (UI[lang].ruby || {})[id], who = UI[lang][id] + (yomi ? `（${yomi}）` : "");
       label([d[0] + S.checklistPadding, d[1], d[2] - S.checklistPadding * 2, d[3]], who + "\n" + T(l.text), S.dialogueSize);
     }
   }
