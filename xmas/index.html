@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>心動除錯　一週年短篇〈取材〉</title>
+<meta name="description" content="《心動除錯》一週年紀念短篇。聖誕節前，汪逸彤把紀天行拉去街上「取材」。免費、約 10 分鐘、全語音，手機也能玩。">
+<meta property="og:title" content="心動除錯　一週年短篇〈取材〉">
+<meta property="og:description" content="《心動除錯》一週年紀念短篇。聖誕節前，汪逸彤把紀天行拉去街上「取材」。免費、約 10 分鐘、全語音，手機也能玩。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="心動除錯">
+<meta property="og:url" content="https://nori.tw/dyh/xmas/">
+<meta property="og:image" content="https://nori.tw/dyh/xmas/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  @font-face { font-family: "Huninn Web"; src: url(assets/font/huninn.woff) format("woff"); font-display: swap; }
+  :root { --font: "Huninn Web", "Noto Sans TC", "PingFang TC", "Hiragino Sans", "Microsoft JhengHei", "Yu Gothic", sans-serif; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: var(--font); color: #f3f6f2;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+  body { position: fixed; inset: 0; height: 100dvh; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1200px; transform-origin: 0 0; overflow: hidden;
+    background: #000; touch-action: none; cursor: default; }
+  .layer { position: absolute; inset: 0; }
+  .bgimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #yt { position: absolute; left: 458px; top: 196px; width: 1003px; height: 1003px; opacity: 0; pointer-events: none; }
+  #yt img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #game { position: absolute; inset: 0; width: 1920px; height: 1200px; display: none; touch-action: none; }
+  #fade { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: #fff; }
+
+  /* AVG 對話框：本篇 MessageWindowPrequel 的綠色版（紀天行視點），圖由 build.py 換色 */
+  #window { position: absolute; left: 90px; width: 1740px; bottom: 18px; height: 304px; display: none; background: url(assets/img/ui_window.webp) 0 0 / 100% 100%; }
+  #name { position: absolute; top: -8px; left: 0; width: 348px; height: 72px; padding-right: 40px; font-size: 38px; line-height: 70px; font-weight: 700;
+    letter-spacing: .06em; text-align: center; background: url(assets/img/ui_name.webp) 0 0 / 100% 100%; color: #fff; }
+  #name:empty { display: none; }
+  #icon { position: absolute; left: -74px; bottom: -18px; width: 250px; height: 250px; display: none; }
+  #text { position: absolute; inset: 0; padding: 78px 90px 0 190px; font-size: 44px; line-height: 1.5; letter-spacing: .02em; white-space: pre-wrap; color: #1b1b1b; }
+  #window.icon #icon { display: block; }
+  #more { position: absolute; right: 157px; bottom: 1px; width: 47px; height: 39px; opacity: 0; animation: bob 1s ease-in-out infinite; }
+  #window.done #more { opacity: 1; }
+  @keyframes bob { 50% { transform: translateY(8px); } }
+
+  /* 劇本裡的活字清單（AnnivList） */
+  #list { position: absolute; left: 65px; top: 90px; width: 345px; height: 410px; padding: 0 25px; opacity: 0; pointer-events: none;
+    background: rgba(15,23,33,.9); color: rgb(245,232,201); }
+  #list .h { height: 65px; line-height: 65px; font-size: 34px; }
+  #list .r { height: 49px; line-height: 49px; font-size: 28px; position: relative; white-space: nowrap; }
+  #list .r span { position: absolute; left: 0; top: 0; transition: opacity .3s; }
+
+  #mono { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center;
+    white-space: pre-wrap; font-size: 56px; line-height: 1.5; color: #333; letter-spacing: .08em; }
+  #mono a { color: inherit; pointer-events: auto; }
+
+  /* 標題與結尾卡 */
+  .card { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,.35), rgba(0,0,0,.8)); text-align: center; }
+  .card .t1 { font-size: 40px; letter-spacing: .3em; color: #ffd98a; }
+  .card .t2 { font-size: 104px; font-weight: 700; letter-spacing: .12em; text-shadow: 0 4px 30px rgba(0,0,0,.7); }
+  .card .t3 { font-size: 34px; color: #cfd8d6; }
+  .btn { font: inherit; font-size: 40px; padding: 18px 60px; border-radius: 999px; border: 2px solid rgba(255,217,138,.8);
+    background: rgba(20,30,40,.75); color: #fff; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn.main { background: #c9473f; border-color: #ffb4a8; }
+  .langs { display: flex; gap: 20px; }
+  .langs button { font: inherit; font-size: 32px; padding: 10px 34px; border-radius: 999px; border: 2px solid rgba(255,255,255,.4);
+    background: rgba(0,0,0,.4); color: #ddd; cursor: pointer; }
+  .langs button.on { border-color: #ffd98a; color: #ffd98a; }
+  .credit { position: absolute; bottom: 34px; left: 0; right: 0; font-size: 26px; color: #9a9a9a; }
+  .credit a { color: #b8b8b8; }
+  /* 結尾卡：導流到 Steam 願望清單 */
+  #end { display: none; isolation: isolate; gap: 26px; background: #0a151b; overflow: hidden; }
+  #end::before { content: ""; position: absolute; inset: -40px; z-index: -1; filter: blur(16px);
+    background: linear-gradient(rgba(8,18,24,.6), rgba(8,18,24,.85)), url(assets/img/ASAnniv_Selfie.webp) center / cover; }
+  #end .t3 { color: #ffd98a; }
+  #end img { width: 600px; }
+  #end .pitch { font-size: 38px; line-height: 1.65; color: #fff; white-space: pre-line; }
+  #end .pitch b { color: #8fe3c8; font-weight: 700; }
+  #end .btn.main { font-size: 48px; font-weight: 700; padding: 22px 76px; margin-top: 8px; }
+  #end #again { font-size: 30px; padding: 12px 44px; border-color: rgba(255,255,255,.4); }
+
+  /* 畫面外的小按鈕 */
+  #hud { position: fixed; bottom: max(8px, env(safe-area-inset-bottom)); right: max(8px, env(safe-area-inset-right)); display: flex; gap: 8px; z-index: 5; }
+  #hud button { width: 38px; height: 38px; opacity: .75; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.45);
+    color: #fff; font-size: 20px; cursor: pointer; padding: 0; line-height: 36px; }
+  #rotate { position: fixed; inset: 0; z-index: 6; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+    background: rgba(0,0,0,.88); text-align: center; font-size: 20px; padding: 30px; }
+  #rotate .phone { width: 46px; height: 76px; border: 3px solid #fff; border-radius: 9px; animation: turn 2s ease-in-out infinite; }
+  @keyframes turn { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+  #rotate button { font: inherit; font-size: 17px; padding: 8px 24px; border-radius: 999px; border: 1px solid #888; background: none; color: #ccc; }
+  @media (orientation: portrait) and (max-width: 900px) { body.ask-rotate #rotate { display: flex; } }
+</style>
+</head>
+<body class="ask-rotate">
+<div id="stage">
+  <div id="bg" class="layer"></div>
+  <div id="yt"></div>
+  <canvas id="game"></canvas>
+  <div id="list"></div>
+  <div id="fade"></div>
+  <div id="mono"></div>
+  <div id="window"><div id="name"></div><img id="icon" alt=""><div id="text"></div><svg id="more" viewBox="0 0 47 39" stroke-linejoin="round" stroke-width="6"><path d="M4 12H43L23.5 35Z" fill="#7ad6ba" stroke="#7ad6ba" opacity=".5"/><path d="M4 8H43L23.5 31Z" fill="#7ad6ba" stroke="#7ad6ba" opacity=".7"/><path d="M5 3.5H42L23.5 26.5Z" fill="#1f918c" stroke="#1f918c"/></svg></div>
+  <div id="title" class="card">
+    <div class="t1" data-t="sub"></div>
+    <div class="t2" data-t="title"></div>
+    <div class="t3" data-t="note"></div>
+    <div class="langs"><button data-lang="zh">中文</button><button data-lang="en">English</button><button data-lang="ja">日本語</button></div>
+    <button class="btn main" id="start" disabled></button>
+    <div class="credit">BGM：Hagali　<a href="https://hagall.info/" target="_blank" rel="noopener">https://hagall.info/</a></div>
+  </div>
+  <div id="end" class="card">
+    <div class="t3" data-t="thanks"></div>
+    <img id="endLogo" alt="Debug Your Heart">
+    <div class="pitch"><b data-t="pitch1"></b>
+<span data-t="pitch2"></span></div>
+    <div class="pitch"><b data-t="pitch3"></b>
+<span data-t="pitch4"></span></div>
+    <a class="btn main" href="https://store.steampowered.com/app/4601900/Debug_Your_Heart/?utm_source=web_anniversary" target="_blank" rel="noopener" data-t="steam"></a>
+    <button class="btn" id="again" data-t="again"></button>
+    <div class="credit">BGM：Hagali　<a href="https://hagall.info/" target="_blank" rel="noopener">https://hagall.info/</a></div>
+  </div>
+</div>
+<div id="hud"><button id="mute" aria-label="sound">🔊</button><button id="fs" aria-label="fullscreen">⛶</button></div>
+<div id="rotate"><div class="phone"></div><div data-t="rotate"></div><button id="rotateOk" data-t="rotateOk"></button></div>
+
+<script src="script.js"></script>
+<script>
+"use strict";
+const D = window.ANNIV, G = D.game, S = G.settings;
+const $ = id => document.getElementById(id);
+const stage = $("stage");
+const VW = 1920, VH = 1200;
+const UI = {
+  zh: { sub: "心動除錯　一週年", title: "取材", note: "全語音　建議開聲音・橫向遊玩", start: "開始", loading: "載入中…",
+        thanks: "謝謝你陪他們過一週年。", steam: "在 Steam 加入願望清單",
+        pitch1: "想知道他們是怎麼走到一起的？", pitch2: "《心動除錯》Steam 版　全語音・本篇免費　預計 2027 年 3 月上市",
+        pitch3: "喜歡今天這樣的兩個人？", pitch4: "後日談 DLC 就是這種感覺：在一起之後的全糖日常", again: "再玩一次",
+        rotate: "把手機轉成橫向會比較好玩", rotateOk: "直接玩", kt: "紀天行", yt: "汪逸彤" },
+  en: { sub: "Debug Your Heart — 1st Anniversary", title: "Field Research", note: "Fully voiced (Mandarin). Sound on, landscape recommended.",
+        start: "Start", loading: "Loading…", thanks: "Thank you for spending the anniversary with them.",
+        steam: "Wishlist on Steam",
+        pitch1: "Want to know how these two got together?", pitch2: "Debug Your Heart on Steam: fully voiced in Mandarin, main story free. Planned for March 2027.",
+        pitch3: "Want more days like this one?", pitch4: "That's what the After Story DLC is: the sugar-sweet everyday life of a couple.", again: "Play again", rotate: "Turn your phone sideways for the best view.", rotateOk: "Play anyway",
+        kt: "Kyle", yt: "Emillia" },
+  ja: { sub: "Debug Your Heart　一周年", title: "取材", note: "フルボイス（中国語）　サウンドON・横画面推奨", start: "はじめる", loading: "読み込み中…",
+        thanks: "一周年を一緒に過ごしてくれてありがとう。", steam: "Steamでウィッシュリストに追加",
+        pitch1: "二人はどうやって恋人になったのか？", pitch2: "Steam版『Debug Your Heart』　フルボイス（中国語）・本編無料　2027年3月発売予定",
+        pitch3: "こんな二人をもっと見たい方へ", pitch4: "後日談DLCも、ちょうどこんな感じ。付き合ってからの甘々な日常です", again: "もう一度",
+        rotate: "横向きにすると遊びやすくなります", rotateOk: "このまま遊ぶ", kt: "紀天行", yt: "汪逸彤" },
+};
+let lang = (() => { const q = new URLSearchParams(location.search).get("lang"); if (UI[q]) return q;
+  const n = (navigator.language || "").toLowerCase(); return n.startsWith("zh") ? "zh" : n.startsWith("ja") ? "ja" : "en"; })();
+function applyLang() {
+  document.documentElement.lang = { zh: "zh-Hant-TW", en: "en", ja: "ja" }[lang];
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = UI[lang][e.dataset.t]);
+  $("endLogo").src = `assets/img/logo_${lang}.webp`;
+  document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
+  $("start").textContent = ready ? UI[lang].start : UI[lang].loading;
+}
+const T = zh => lang === "zh" ? zh : ((G.tr[zh] || {})[lang] || zh);   // AnniversaryText.T
+
+/* ---------- 版面縮放 ---------- */
+let scale = 1;
+function layout() {
+  const w = innerWidth, h = innerHeight;
+  scale = Math.min(w / VW, h / VH);
+  stage.style.transform = `translate(${-VW * scale / 2}px, ${-VH * scale / 2}px) scale(${scale})`;
+  const k = Math.min(2, Math.max(.5, scale * (devicePixelRatio || 1)));
+  if (Math.abs(k - canvasK) > .05) { canvasK = k; canvas.width = Math.round(VW * k); canvas.height = Math.round(VH * k); }
+}
+const canvas = $("game"), ctx = canvas.getContext("2d");
+let canvasK = 0;
+addEventListener("resize", layout);
+addEventListener("orientationchange", () => setTimeout(layout, 200));
+
+/* ---------- 素材載入 ---------- */
+const IMG = {};
+function loadImg(key, src) {
+  return new Promise(res => { const i = new Image(); i.onload = () => { IMG[key] = i; res(); }; i.onerror = () => { console.warn("missing", src); res(); };
+    i.src = src; });
+}
+const imageList = [["street", "assets/img/street.webp"], ["camera", "assets/img/camera.png"], ["left", "assets/img/left.png"],
+  ["right", "assets/img/right.png"], ["spark", "assets/img/spark.png"]];
+for (const k of ["YT_Room_Dusk", "ASAnnivStreetView", "ASAnniv_Photo_YT", "ASAnniv_Selfie", "ASAnniv_Album"]) imageList.push([k, `assets/img/${k}.webp`]);
+for (const e of ["Smile", "Question", "Pout", "Surprised", "Happy", "Silent"]) imageList.push(["yt_" + e, `assets/img/yt_${e}.webp`]);
+for (const e of ["Smile", "Question", "Pout"]) imageList.push(["game_yt_" + e, `assets/img/game_yt_${e}.webp`]);
+for (const n of D.icons) imageList.push(["kt_" + n, `assets/img/kt_${n}.webp`]);
+let ready = false;
+const fontReady = document.fonts ? document.fonts.load('40px "Huninn Web"', "取材").catch(() => {}) : null;   // canvas 也用同一套字
+Promise.all([fontReady, ...imageList.map(([k, s]) => loadImg(k, s))]).then(() => { ready = true; $("start").disabled = false; applyLang(); });
+
+/* ---------- 聲音（Web Audio；iOS 要在第一次點擊時解鎖） ---------- */
+let ac = null, master = null, muted = false;
+const voiceBuf = {}, seBuf = {};
+const bgmEl = {}, bgmGain = {};
+let bgmNow = null, voiceSrc = null;
+const BGM_VOL = .42, VOICE_VOL = 1, SE_VOL = .8;
+function unlockAudio() {
+  if (ac) { ac.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  ac = new AC(); master = ac.createGain(); master.connect(ac.destination);
+  const b = ac.createBuffer(1, 1, 22050), s = ac.createBufferSource(); s.buffer = b; s.connect(master); s.start(0);
+  for (const name of ["Kabedon", "AnnivXmas", "StayClose"]) {
+    const el = new Audio(`assets/audio/${name}.mp3`); el.loop = true; el.preload = "auto"; el.playsInline = true;
+    const g = ac.createGain(); g.gain.value = 0;
+    try { ac.createMediaElementSource(el).connect(g); g.connect(master); } catch (e) { console.warn(e); }
+    el.play().then(() => { if (bgmNow !== name) el.pause(); }).catch(() => {});   // 在手勢裡先播一下，iOS 之後才肯播
+    bgmEl[name] = el; bgmGain[name] = g;
+  }
+  const want = new Set([...D.script.filter(s => s.voice).map(s => s.voice), ...Object.values(G.voice)]);
+  want.forEach(v => fetchBuf(`assets/voice/${v}.mp3`).then(b => voiceBuf[v] = b));
+  fetchBuf("assets/audio/AnnivShutter.mp3").then(b => seBuf.AnnivShutter = b);
+}
+function fetchBuf(url) {
+  return fetch(url).then(r => r.arrayBuffer()).then(a => new Promise((res, rej) => ac.decodeAudioData(a, res, rej))).catch(e => console.warn(url, e));
+}
+function playBuf(buf, vol) {
+  if (!ac || !buf) return null;
+  const s = ac.createBufferSource(), g = ac.createGain(); g.gain.value = vol; s.buffer = buf; s.connect(g); g.connect(master); s.start(0); return s;
+}
+function stopVoice() { if (voiceSrc) { try { voiceSrc.stop(); } catch (e) {} voiceSrc = null; } }
+function playVoice(id) { stopVoice(); voiceSrc = playBuf(voiceBuf[id], VOICE_VOL); }
+function playSe(name) { playBuf(seBuf[name], SE_VOL); }
+function ramp(g, to, sec) { const t = ac.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(to, t + Math.max(.01, sec)); }
+function bgm(name, sec) {
+  if (!ac || name === bgmNow) return;
+  if (bgmNow) { const old = bgmNow, el = bgmEl[old]; ramp(bgmGain[old], 0, sec || .3); setTimeout(() => { if (bgmNow !== old) el.pause(); }, (sec || .3) * 1000 + 100); }
+  bgmNow = name;
+  if (name) { const el = bgmEl[name]; el.currentTime = 0; el.play().catch(() => {}); ramp(bgmGain[name], BGM_VOL, sec || .05); }
+}
+$("mute").onclick = e => { e.stopPropagation(); muted = !muted; $("mute").textContent = muted ? "🔇" : "🔊"; if (master) master.gain.value = muted ? 0 : 1; };
+document.addEventListener("visibilitychange", () => { if (!ac) return; if (document.hidden) ac.suspend(); else ac.resume(); });
+
+/* ---------- 全螢幕、直式提示 ---------- */
+const fsTarget = document.documentElement;
+const canFs = !!(fsTarget.requestFullscreen || fsTarget.webkitRequestFullscreen);
+if (!canFs) $("fs").style.display = "none";
+function toggleFs() {
+  const on = document.fullscreenElement || document.webkitFullscreenElement;
+  if (on) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else { const p = (fsTarget.requestFullscreen || fsTarget.webkitRequestFullscreen).call(fsTarget);
+    if (p && p.then) p.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape").catch(() => {})).catch(() => {}); }
+}
+$("fs").onclick = e => { e.stopPropagation(); toggleFs(); };
+$("rotateOk").onclick = () => document.body.classList.remove("ask-rotate");
+
+/* ---------- AVG ---------- */
+const sleep = s => new Promise(r => setTimeout(r, s * 1000));
+let waitingClick = null, typing = null;
+function setBg(key, sec) {
+  const bg = $("bg"), old = [...bg.children];
+  if (!key) { old.forEach(o => { o.style.transition = `opacity ${sec}s`; o.style.opacity = 0; setTimeout(() => o.remove(), sec * 1000 + 50); }); return; }
+  const i = document.createElement("img"); i.className = "bgimg"; i.src = `assets/img/${key}.webp`; i.style.opacity = sec > 0 ? 0 : 1;
+  bg.appendChild(i);
+  if (sec > 0) { i.getBoundingClientRect(); i.style.transition = `opacity ${sec}s`; i.style.opacity = 1; }
+  setTimeout(() => old.forEach(o => o.remove()), sec * 1000 + 50);
+}
+let ytExpr = null;
+function setYt(expr, sec) {
+  const box = $("yt");
+  sec = sec || .2;
+  if (!expr) { box.style.transition = `opacity ${sec}s`; box.style.opacity = 0; ytExpr = null; return; }
+  if (ytExpr !== expr) {
+    const i = document.createElement("img"); i.src = IMG["yt_" + expr].src; box.appendChild(i);
+    const old = [...box.children].slice(0, -1);
+    if (ytExpr) { i.style.opacity = 0; i.getBoundingClientRect(); i.style.transition = "opacity .15s"; i.style.opacity = 1; setTimeout(() => old.forEach(o => o.remove()), 200); }
+    else old.forEach(o => o.remove());
+  }
+  if (!ytExpr) { box.style.transition = `opacity ${sec}s`; box.style.opacity = 1; }
+  ytExpr = expr;
+}
+async function fade(out, color, sec) {
+  const f = $("fade"); f.style.background = color; f.style.transition = `opacity ${sec}s linear`; f.style.opacity = out ? 1 : 0;
+  await sleep(sec);
+}
+function setList(state, sec) {
+  const l = $("list");
+  l.innerHTML = `<div class="h">${T("取材清單")}</div>` +
+    ["聖誕樹", "燈飾隧道", "聖誕老人", "市集攤位", "雪花燈"].map(n => `<div class="r">✓  ${T(n)}</div>`).join("") +
+    `<div class="r"><span class="s">□  ${T("？？？")}</span><span class="v">✓  ${T("汪逸彤")}</span></div>`;
+  const reveal = state === "after", show = state !== "off";
+  if (state === "off") { l.style.transition = `opacity ${sec}s`; l.style.opacity = 0; }
+  else { l.style.transition = `opacity ${sec}s`; l.style.opacity = 1; }
+  l.querySelector(".s").style.opacity = reveal ? 0 : 1; l.querySelector(".v").style.opacity = reveal ? 1 : 0;
+  l.dataset.state = state;
+}
+// 回到列表時保留上一個狀態（換語言重畫也用）
+function escapeHtml(s) { return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+function richText(s) {   // UTAGE 的 <size>、<color> → HTML；網址變連結
+  let h = escapeHtml(s);
+  h = h.replace(/&lt;size=(\d+)&gt;/g, (m, n) => `<span style="font-size:${n * 1.4}px">`).replace(/&lt;\/size&gt;/g, "</span>");
+  h = h.replace(/&lt;color=(#[0-9a-fA-F]{6})&gt;/g, '<span style="color:$1">').replace(/&lt;\/color&gt;/g, "</span>");
+  return h.replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+}
+function waitClick() { return new Promise(r => waitingClick = r); }
+async function showLine(s) {
+  const w = $("window"), t = $("text");
+  if (s.who === "mono") {
+    w.style.display = "none"; const m = $("mono"); m.innerHTML = "<div>" + richText(s[lang].replace(/^\n+/, "")) + "</div>"; m.style.display = "flex";
+    await waitClick(); m.style.display = "none"; return;
+  }
+  if (s.who === "yt" && "yt" in s) setYt(s.yt, .2);
+  w.style.display = "block"; w.classList.remove("done");
+  $("name").textContent = UI[lang][s.who];
+  const icon = s.who === "kt" && s.icon && IMG["kt_" + s.icon];
+  w.classList.toggle("icon", !!icon); if (icon) $("icon").src = icon.src;
+  if (s.voice) playVoice(s.voice);
+  const full = s[lang], chars = [...full];
+  let n = 0;
+  await new Promise(res => {
+    typing = () => { n = chars.length; };
+    const tick = () => { n += lang === "en" ? 2 : 1; t.textContent = chars.slice(0, n).join("");
+      if (n >= chars.length) { typing = null; res(); } else setTimeout(tick, 34); };
+    t.textContent = ""; tick();
+  });
+  t.textContent = full; w.classList.add("done");
+  await waitClick();
+}
+function advance() {
+  if (typing) { typing(); return; }
+  if (waitingClick) { const r = waitingClick; waitingClick = null; r(); }
+}
+stage.addEventListener("click", e => { if (gameOn || e.target.closest("a,button")) return; if (!$("title").style.display || $("title").style.display !== "none") return; advance(); });
+addEventListener("keydown", e => {
+  if (gameOn) return;
+  if (["Space", "Enter", "ArrowRight", "NumpadEnter"].includes(e.code)) { e.preventDefault(); advance(); }
+});
+
+async function runScript() {
+  $("window").style.display = "none";
+  for (const s of D.script) {
+    switch (s.t) {
+      case "line": await showLine(s); break;
+      case "bg": case "cg": setBg(s.img, s.sec); break;
+      case "yt": setYt(s.expr, s.sec); break;
+      case "fade": if (s.out) $("window").style.display = "none"; await fade(s.out, s.color, s.sec); break;
+      case "bgm": bgm(s.name, s.sec); break;
+      case "se": playSe(s.name); break;
+      case "wait": $("window").style.display = "none"; await sleep(s.sec); break;
+      case "list": setList(s.state, s.sec); break;
+      case "game": stopVoice(); $("window").style.display = "none"; await runGame(); break;
+      case "end": break;
+    }
+  }
+  stopVoice(); bgm(null, .5);
+  $("end").style.display = "flex"; $("fade").style.opacity = 0;
+}
+
+/* ---------- 取材小遊戲（Runtime/AnniversaryPhotoData.cs PhotoWorld、AnniversaryPhotoGame.cs） ---------- */
+const R = { x: r => r[0], y: r => r[1], w: r => r[2], h: r => r[3] };
+const inRect = (r, p) => p.x >= r[0] && p.x < r[0] + r[2] && p.y >= r[1] && p.y < r[1] + r[3];
+function targetHas(t, p) {
+  const poly = t.poly; if (!poly || poly.length < 3) return inRect(t.hit, p);
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if ((a[1] > p.y) !== (b[1] > p.y) && p.x < (b[0] - a[0]) * (p.y - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+  }
+  return inside;
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), clamp01 = v => clamp(v, 0, 1);
+const maxScroll = () => Math.max(0, S.streetSize[0] - S.viewSize[0]);
+const textLen = s => window.Intl && Intl.Segmenter ? [...new Intl.Segmenter().segment(s)].length : [...s].length;   // 以文字元素計字
+
+class World {
+  constructor() {
+    this.taken = G.targets.map(() => false); this.scroll = 0; this.elapsed = 0; this.photoTime = 0; this.remainingTime = 0; this.lineTime = 0;
+    this.photoIndex = -1; this.hintStage = 0; this.lineId = null; this.finishReason = null; this.final = false; this.ended = false;
+    this.hintsStarted = false; this.panStart = 0; this.hintPanDone = false; this.doScroll(S.initialScroll);
+  }
+  get actorScroll() { return clamp(S.actorHit[0] + S.actorHit[2] / 2 - S.viewSize[0] / 2, 0, maxScroll()); }
+  get count() { return this.taken.filter(Boolean).length; }
+  get busy() { return this.photoTime > 0 || this.final; }
+  doScroll(d) { if (!this.busy && !this.ended && !(this.hintStage >= 3 && !this.hintPanDone)) this.scroll = clamp(this.scroll + d, 0, maxScroll()); }
+  say(id) { this.lineId = id; this.lineTime = S.dialogueSeconds; }
+  clickActor() {
+    if (this.ended || this.busy) return;
+    if (this.count < this.taken.length) { this.say("early"); return; }
+    this.final = true; this.photoTime = S.finalSeconds; this.lineId = null;
+  }
+  clickStreet(p) {
+    if (this.ended || this.busy) return;
+    for (let i = 0; i < this.taken.length; i++) if (targetHas(G.targets[i], p)) {
+      if (this.taken[i]) return;
+      this.photoIndex = i; this.photoTime = S.photoSeconds + S.shrinkSeconds; this.say(G.targets[i].line); return;
+    }
+    for (const m of G.mistakes) if (targetHas(m, p)) {
+      this.say(m.line);
+      const n = textLen(G.lines[m.line].text);
+      this.lineTime += Math.max(0, n - S.mistakeLongLineThreshold) * Math.max(0, S.mistakeSecondsPerCharacter);
+      return;
+    }
+  }
+  step(dt) {
+    if (this.ended) return;
+    const frameTime = dt, previousLineTime = this.lineTime;
+    this.elapsed += dt; this.lineTime = Math.max(0, this.lineTime - dt);
+    if (this.photoTime > 0) {
+      const consumed = Math.min(this.photoTime, dt);
+      this.photoTime = Math.max(0, this.photoTime - dt); dt -= consumed;
+      if (this.photoTime > 0) return;
+      if (this.final) { this.complete("completed"); return; }
+      if (this.photoIndex >= 0) this.taken[this.photoIndex] = true;
+    }
+    if (this.count !== this.taken.length) return;
+    if (!this.hintsStarted) {   // 第五句內心台詞唸完才開始算提示
+      if (this.lineTime > 0) return;
+      this.hintsStarted = true;
+      dt = Math.min(dt, Math.max(0, frameTime - previousLineTime));
+    }
+    this.remainingTime += dt;
+    if (this.hintStage < 1 && this.remainingTime >= S.hintFirst) { this.hintStage = 1; this.say("hint1"); }
+    if (this.hintStage < 2 && this.remainingTime >= S.hintSecond) { this.hintStage = 2; this.say("hint2"); }
+    if (this.hintStage < 3 && this.remainingTime >= S.hintThird) { this.hintStage = 3; this.panStart = this.scroll; }
+    if (this.hintStage >= 3 && !this.hintPanDone) {
+      const t = clamp01((this.remainingTime - S.hintThird) / Math.max(.01, S.hintPanSeconds));
+      this.scroll = this.panStart + (this.actorScroll - this.panStart) * (t * t * (3 - 2 * t)); this.hintPanDone = t >= 1;
+    }
+  }
+  spark(i) { return !this.final && !this.busy && !this.taken[i] && this.elapsed % Math.max(.1, S.targetSparkInterval) < S.targetSparkSeconds; }
+  outline(touch) { return !this.final && this.hintStage >= 3 && this.hintPanDone &&
+    (touch ? (this.remainingTime - S.hintThird - S.hintPanSeconds) % Math.max(.1, S.touchPulseInterval) < S.touchPulseSeconds : true); }
+  complete(reason) { if (this.ended) return; this.taken.fill(true); this.photoTime = 0; this.final = true; this.ended = true; this.finishReason = reason; }
+}
+
+let gameOn = false, W = null, gameDone = null;
+let hover = { x: VW / 2, y: VH / 2 }, touchMode = false, mouseInside = false, focused = document.hasFocus();
+let pressed = false, dragged = false, arrow = 0, down = null, last = null, heardLine = null, heardLineTime = 0, lastFrame = 0;
+const keys = new Set();
+const toScreen = r => [r[0] - W.scroll, r[1], r[2], r[3]];
+const inside = p => p.x >= 0 && p.y >= 0 && p.x < VW && p.y < VH;
+const uiBlocks = p => inRect(S.checklistRect, p) || inRect(S.skipRect, p) || (W.lineTime > 0 && inRect(S.dialogueRect, p));
+const leftVisible = () => gameOn && W.scroll > 0;
+const rightVisible = () => gameOn && W.scroll < maxScroll();
+const arrowAt = p => inRect(S.leftArrow, p) ? (leftVisible() ? -1 : 0) : inRect(S.rightArrow, p) ? (rightVisible() ? 1 : 0) : 0;
+function cursorAt(p) {
+  if (!gameOn || W.busy || !inside(p) || uiBlocks(p)) return null;
+  if (inRect(S.leftArrow, p) || p.x < S.edgeWidth) return leftVisible() ? "left" : null;
+  if (inRect(S.rightArrow, p) || p.x > S.viewSize[0] - S.edgeWidth) return rightVisible() ? "right" : null;
+  const w = { x: p.x + W.scroll, y: p.y };
+  if (inRect(S.actorHit, w)) return W.count === W.taken.length ? "camera" : null;
+  for (let i = 0; i < G.targets.length; i++) if (targetHas(G.targets[i], w)) return W.taken[i] ? null : "camera";
+  for (const m of G.mistakes) if (targetHas(m, w)) return "camera";
+  return null;
+}
+function edgeSpeed(p) {
+  if (!gameOn || touchMode || !focused || !mouseInside || !inside(p) || uiBlocks(p) || W.busy) return 0;
+  if (leftVisible() && p.x < S.edgeWidth) return -S.edgeMaxSpeed * (1 - p.x / Math.max(1, S.edgeWidth));
+  if (rightVisible() && p.x > S.viewSize[0] - S.edgeWidth) return S.edgeMaxSpeed * (1 - (S.viewSize[0] - p.x) / Math.max(1, S.edgeWidth));
+  return 0;
+}
+function pointerDown(p) { hover = p; down = last = p; pressed = true; dragged = false; arrow = W.busy ? 0 : arrowAt(p); if (arrow) W.doScroll(arrow * S.wheelSpeed); }
+function pointerMove(p) {
+  hover = p; if (!pressed) return;
+  if (Math.hypot(p.x - down.x, p.y - down.y) >= S.dragThreshold) dragged = true;
+  if (dragged && !arrow) W.doScroll(last.x - p.x);
+  last = p;
+}
+function pointerUp(p, cancelled) { if (!pressed) return; pointerMove(p); pressed = false; if (!cancelled && !dragged && !arrow) pointer(p); arrow = 0; }
+function pointer(p) {
+  if (!gameOn || !inside(p)) return;
+  if (inRect(S.skipRect, p)) { closeGame("skip"); return; }
+  if (W.busy) return;
+  if (inRect(S.leftArrow, p)) { if (leftVisible()) W.doScroll(-S.wheelSpeed); return; }
+  if (inRect(S.rightArrow, p)) { if (rightVisible()) W.doScroll(S.wheelSpeed); return; }
+  if (inRect(S.checklistRect, p) || (W.lineTime > 0 && inRect(S.dialogueRect, p))) return;
+  const before = W.busy;
+  if (inRect(toScreen(S.actorHit), p)) W.clickActor(); else W.clickStreet({ x: p.x + W.scroll, y: p.y });
+  if (!before && W.busy) playBuf(seBuf.AnnivShutter, S.soundVolume);
+}
+function logical(e) { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * VW, y: (e.clientY - r.top) / r.height * VH }; }
+canvas.addEventListener("pointerdown", e => { if (!gameOn) return; e.preventDefault(); touchMode = e.pointerType !== "mouse"; mouseInside = true;
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {} pointerDown(logical(e)); });
+canvas.addEventListener("pointermove", e => { if (!gameOn) return; if (e.pointerType === "mouse") { touchMode = false; mouseInside = true; } pointerMove(logical(e)); });
+canvas.addEventListener("pointerup", e => { if (gameOn) pointerUp(logical(e), false); });
+canvas.addEventListener("pointercancel", e => { if (gameOn) pointerUp(logical(e), true); });
+canvas.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") mouseInside = false; });
+canvas.addEventListener("wheel", e => {
+  if (!gameOn) return; e.preventDefault();
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) W.doScroll(e.deltaX * (e.deltaMode ? 40 : 1));
+  else if (e.deltaMode || Math.abs(e.deltaY) >= 50) W.doScroll(Math.sign(e.deltaY) * S.wheelSpeed);   // 滾輪一格
+  else W.doScroll(e.deltaY * 1.6);                                                                   // 觸控板
+}, { passive: false });
+addEventListener("keydown", e => { if (!gameOn) return; if (e.code === "Escape") { closeGame("escape"); return; } keys.add(e.code);
+  if (e.code.startsWith("Arrow")) e.preventDefault(); });
+addEventListener("keyup", e => keys.delete(e.code));
+addEventListener("blur", () => { focused = false; pressed = false; arrow = 0; keys.clear(); });
+addEventListener("focus", () => focused = true);
+document.addEventListener("mouseleave", () => mouseInside = false);
+
+function runGame() {
+  W = new World(); gameOn = true; pressed = dragged = false; arrow = 0; hover = { x: VW / 2, y: VH / 2 }; heardLine = null; heardLineTime = 0;
+  touchMode = matchMedia("(pointer: coarse)").matches; mouseInside = false;
+  canvas.style.display = "block"; lastFrame = performance.now();
+  requestAnimationFrame(frame);
+  return new Promise(r => gameDone = r);
+}
+function closeGame(reason) {
+  if (!gameOn) return; W.complete(reason); gameOn = false; pressed = false; stopVoice();
+  canvas.style.display = "none"; canvas.style.cursor = "default"; gameDone && gameDone(reason);
+}
+function tickVoice() {   // AnniversaryPhotoVoice.TickVoice：新的一句就播，對白框至少留到唸完
+  const id = W.lineTime > 0 ? W.lineId : null;
+  const fresh = id !== null && (id !== heardLine || W.lineTime > heardLineTime);
+  heardLine = id; heardLineTime = W.lineTime;
+  if (!fresh) return;
+  stopVoice();
+  const v = G.voice[id]; if (!v) return;
+  playVoice(v);
+  const len = G.voiceSeconds[v]; if (len) { W.lineTime = Math.max(W.lineTime, len + .2); heardLineTime = W.lineTime; }
+}
+function frame(now) {
+  if (!gameOn) return;
+  const dt = Math.min(.1, (now - lastFrame) / 1000); lastFrame = now;
+  if (!pressed) W.doScroll(edgeSpeed(hover) * dt);
+  const dir = ((keys.has("ArrowRight") || keys.has("KeyD")) ? 1 : 0) - ((keys.has("ArrowLeft") || keys.has("KeyA")) ? 1 : 0);
+  W.doScroll((dir + (pressed ? arrow : 0)) * S.scrollSpeed * dt);
+  W.step(dt); tickVoice();
+  draw();
+  if (W.ended) { closeGame(W.finishReason); return; }
+  requestAnimationFrame(frame);
+}
+
+const rgba = (c, a) => `rgba(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)},${a === undefined ? c[3] : a})`;
+function panel(r, color) { ctx.fillStyle = color; ctx.fillRect(r[0], r[1], r[2], r[3]); }
+function wrap(text, maxW) {
+  const out = [];
+  for (const para of text.split("\n")) {
+    const tokens = para.match(/[A-Za-z0-9'’.,!?;:\-()"…]+\s*|\s+|./gu) || [""];
+    let line = "";
+    for (const tk of tokens) {
+      if (ctx.measureText(line + tk).width > maxW && line) { out.push(line.trimEnd()); line = tk.trimStart(); } else line += tk;
+    }
+    out.push(line);
+  }
+  return out;
+}
+function label(r, text, size, center) {
+  ctx.font = `${size}px ${getComputedStyle(document.body).fontFamily}`; ctx.fillStyle = rgba(S.inkColor);
+  const lines = wrap(text, r[2] - 8), lh = size * 1.3;
+  ctx.textBaseline = "middle"; ctx.textAlign = center ? "center" : "left";
+  let y = r[1] + r[3] / 2 - (lines.length - 1) * lh / 2;
+  for (const l of lines) { ctx.fillText(l, center ? r[0] + r[2] / 2 : r[0] + 4, y); y += lh; }
+}
+const row = i => [S.checklistRect[0] + S.checklistPadding, S.checklistRect[1] + S.checklistHeaderHeight + i * S.checklistRowHeight,
+  S.checklistRect[2] - S.checklistPadding * 2, S.checklistRowHeight];
+function fit(frame, w, h) { const s = Math.min(frame[2] / Math.max(1, w), frame[3] / Math.max(1, h)), fw = w * s, fh = h * s;
+  return [frame[0] + frame[2] / 2 - fw / 2, frame[1] + frame[3] / 2 - fh / 2, fw, fh]; }
+function framed(frame, w, h, b) { const i = fit([frame[0] + b, frame[1] + b, frame[2] - b * 2, frame[3] - b * 2], w, h); return [i[0] - b, i[1] - b, i[2] + b * 2, i[3] + b * 2]; }
+function outlineRect(r) { const w = S.outlineWidth, c = rgba(S.hintColor);
+  panel([r[0], r[1], r[2], w], c); panel([r[0], r[1] + r[3] - w, r[2], w], c); panel([r[0], r[1], w, r[3]], c); panel([r[0] + r[2] - w, r[1], w, r[3]], c); }
+function draw() {
+  ctx.setTransform(canvasK, 0, 0, canvasK, 0, 0);
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, VW, VH);
+  if (W.final) ctx.drawImage(IMG.ASAnniv_Photo_YT, 0, 0, VW, VH);
+  else {
+    ctx.drawImage(IMG.street, -W.scroll, 0, S.streetSize[0], S.streetSize[1]);
+    const sh = toScreen(S.actorShadow);   // 腳下淡影子
+    const grd = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); grd.addColorStop(0, rgba(S.shadowTint)); grd.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.save(); ctx.translate(sh[0] + sh[2] / 2, sh[1] + sh[3] / 2); ctx.scale(sh[2] / 2, sh[3] / 2); ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 7); ctx.fill(); ctx.restore();
+    const expr = W.lineTime > 0 ? (W.lineId === "early" ? "Pout" : W.lineId === "hint1" ? "Question" : "Smile") : "Smile";
+    const im = IMG["game_yt_" + expr], ar = toScreen(S.actorRect);
+    if (im) { const f = fit(ar, im.width, im.height); ctx.drawImage(im, f[0], f[1], f[2], f[3]); }
+    if (W.outline(touchMode)) outlineRect(toScreen(S.actorHit));
+    if (touchMode && IMG.spark) for (let i = 0; i < G.targets.length; i++) if (W.spark(i)) {
+      const h = G.targets[i].hit, p = { x: h[0] + h[2] / 2 - W.scroll, y: h[1] + h[3] / 2 };
+      if (inside(p) && !uiBlocks(p) && !inRect(ar, p)) ctx.drawImage(IMG.spark, p.x - S.targetSparkSize / 2, p.y - S.targetSparkSize / 2, S.targetSparkSize, S.targetSparkSize);
+    }
+    const pc = rgba(S.panelColor);
+    panel(S.checklistRect, pc);
+    label([S.checklistRect[0] + S.checklistPadding, S.checklistRect[1], S.checklistRect[2], S.checklistHeaderHeight], T("取材清單"), S.titleSize);
+    for (let i = 0; i < W.taken.length; i++) label(row(i), (W.taken[i] ? "✓  " : "□  ") + T(G.targets[i].name), S.checklistSize);
+    label(row(W.taken.length), "□  " + T("？？？"), S.checklistSize);
+    if (leftVisible()) { panel(S.leftArrow, pc); label(S.leftArrow, "‹", S.arrowSize, true); }
+    if (rightVisible()) { panel(S.rightArrow, pc); label(S.rightArrow, "›", S.arrowSize, true); }
+    panel(S.skipRect, pc); label(S.skipRect, T("略過"), S.checklistSize, true);
+    panel(S.progressRect, pc);
+    const pw = S.progressRect[2] * S.viewSize[0] / S.streetSize[0];
+    panel([S.progressRect[0] + W.scroll / S.streetSize[0] * S.progressRect[2], S.progressRect[1], pw, S.progressRect[3]], rgba(S.hintColor));
+    if (W.photoTime > 0 && W.photoIndex >= 0) {
+      const crop = G.targets[W.photoIndex].crop, shrink = 1 - clamp01(W.photoTime / Math.max(.01, S.shrinkSeconds));
+      const dst = row(W.photoIndex), f = framed(S.photoRect, crop[2], crop[3], S.photoBorder);
+      const r = [f[0] + (dst[0] - f[0]) * shrink, f[1] + (dst[1] - f[1]) * shrink, f[2] + (dst[2] - f[2]) * shrink, f[3] + (dst[3] - f[3]) * shrink];
+      ctx.save(); ctx.translate(r[0] + r[2] / 2, r[1] + r[3] / 2); ctx.rotate(S.photoAngle * (1 - shrink) * Math.PI / 180); ctx.translate(-r[0] - r[2] / 2, -r[1] - r[3] / 2);
+      ctx.shadowColor = "rgba(0,0,0,.4)"; ctx.shadowBlur = 24 * (1 - shrink); panel(r, "#fff"); ctx.shadowBlur = 0;
+      const b = S.photoBorder * (1 - shrink), ir = [r[0] + b, r[1] + b, r[2] - 2 * b, r[3] - 2 * b];
+      ctx.drawImage(IMG.street, crop[0], crop[1], crop[2], crop[3], ir[0], ir[1], ir[2], ir[3]);
+      ctx.globalCompositeOperation = "multiply"; panel(ir, rgba(S.photoTint)); ctx.globalCompositeOperation = "source-over";
+      ctx.restore();
+    }
+    if (W.lineTime > 0 && W.lineId) {
+      const l = G.lines[W.lineId], d = S.dialogueRect; panel(d, pc);
+      const who = lang === "en" ? (l.who === "紀天行" ? "Kyle" : "Emillia") : l.who;
+      label([d[0] + S.checklistPadding, d[1], d[2] - S.checklistPadding * 2, d[3]], who + "\n" + T(l.text), S.dialogueSize);
+    }
+  }
+  const total = W.final ? S.finalSeconds : S.photoSeconds + S.shrinkSeconds;
+  if (W.photoTime > 0 && total - W.photoTime < S.flashSeconds) panel([0, 0, VW, VH], `rgba(255,255,255,${1 - (total - W.photoTime) / Math.max(.01, S.flashSeconds)})`);
+  let icon = null;
+  if (!touchMode && mouseInside && focused) { const k = cursorAt(hover); icon = k && IMG[k]; }
+  canvas.style.cursor = icon ? "none" : "default";
+  if (icon) ctx.drawImage(icon, hover.x - S.cursorSize / 2, hover.y - S.cursorSize / 2, S.cursorSize, S.cursorSize);
+}
+
+/* ---------- 開始 ---------- */
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = e => { e.stopPropagation(); lang = b.dataset.lang; applyLang(); });
+$("start").onclick = e => {
+  e.stopPropagation(); unlockAudio();
+  $("title").style.display = "none";
+  runScript();
+};
+$("again").onclick = e => {
+  e.stopPropagation(); $("end").style.display = "none"; $("bg").innerHTML = ""; setYt(null, 0); setList("off", 0); runScript();
+};
+setBg("ASAnnivStreetView", 0);
+layout(); applyLang();
+</script>
+</body>
+</html>
