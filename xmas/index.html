@@ -66,6 +66,7 @@
   .card .t1 { font-size: 40px; letter-spacing: .3em; color: #ffd98a; }
   .card .t2 { font-size: 104px; font-weight: 700; letter-spacing: .12em; text-shadow: 0 4px 30px rgba(0,0,0,.7); }
   .card .t3 { font-size: 34px; color: #cfd8d6; }
+  .card .when { font-size: 30px; line-height: 1.7; color: #e6dcc4; letter-spacing: .04em; white-space: pre-line; }
   .btn { font: inherit; font-size: 40px; padding: 18px 60px; border-radius: 999px; border: 2px solid rgba(255,217,138,.8);
     background: rgba(20,30,40,.75); color: #fff; cursor: pointer; text-decoration: none; display: inline-block; }
   .btn.main { background: #c9473f; border-color: #ffb4a8; }
@@ -113,6 +114,7 @@
     <div class="t3" data-t="note"></div>
     <div class="langs"><button data-lang="zh">中文</button><button data-lang="en">English</button><button data-lang="ja">日本語</button></div>
     <button class="btn main" id="start" disabled></button>
+    <div class="when" data-t="when"></div>
     <div class="credit">BGM：Hagali　<a href="https://hagall.info/" target="_blank" rel="noopener">https://hagall.info/</a></div>
   </div>
   <div id="end" class="card">
@@ -138,18 +140,18 @@ const $ = id => document.getElementById(id);
 const stage = $("stage");
 const VW = 1920, VH = 1200;
 const UI = {
-  zh: { sub: "心動除錯　一週年", title: "取材", note: "全語音　建議開聲音・橫向遊玩", start: "開始", loading: "載入中…",
+  zh: { sub: "心動除錯　一週年", title: "取材", note: "全語音　建議開聲音・橫向遊玩", when: "她是設計師，他是工程師，兩人都是做遊戲的。\n這是他們在一起之後的故事，沒玩過本篇也能看。", start: "開始", loading: "載入中…",
         thanks: "謝謝你陪他們過一週年。", steam: "在 Steam 加入願望清單",
         pitch1: "想知道他們是怎麼走到一起的？", pitch2: "《心動除錯》Steam 版　全語音・本篇免費　預計 2027 年 3 月上市",
         pitch3: "喜歡今天這樣的兩個人？", pitch4: "後日談 DLC 就是這種感覺：在一起之後的全糖日常", again: "再玩一次",
         rotate: "把手機轉成橫向會比較好玩", rotateOk: "直接玩", kt: "紀天行", yt: "汪逸彤" },
   en: { sub: "Debug Your Heart — 1st Anniversary", title: "Field Research", note: "Fully voiced (Mandarin). Sound on, landscape recommended.",
-        start: "Start", loading: "Loading…", thanks: "Thank you for spending the anniversary with them.",
+        when: "She's a designer. He's a programmer. They both make games.\nThis story is set after they became a couple. No need to play the main game first.", start: "Start", loading: "Loading…", thanks: "Thank you for spending the anniversary with them.",
         steam: "Wishlist on Steam",
         pitch1: "Want to know how these two got together?", pitch2: "Debug Your Heart on Steam: fully voiced in Mandarin, main story free. Planned for March 2027.",
         pitch3: "Want more days like this one?", pitch4: "That's what the After Story DLC is: the sugar-sweet everyday life of a couple.", again: "Play again", rotate: "Turn your phone sideways for the best view.", rotateOk: "Play anyway",
         kt: "Kyle", yt: "Emillia" },
-  ja: { sub: "Debug Your Heart　一周年", title: "取材", note: "フルボイス（台湾華語）　サウンドON・横画面推奨", start: "はじめる", loading: "読み込み中…",
+  ja: { sub: "Debug Your Heart　一周年", title: "取材", note: "フルボイス（台湾華語）　サウンドON・横画面推奨", when: "彼女はデザイナー、彼はプログラマー。二人ともゲームを作っています。\nこれは二人が付き合ったあとのお話。本編を知らなくても楽しめます。", start: "はじめる", loading: "読み込み中…",
         thanks: "一周年を一緒に過ごしてくれてありがとう。", steam: "Steamでウィッシュリストに追加",
         pitch1: "二人はどうやって恋人になったのか？", pitch2: "Steam版『Debug Your Heart』　フルボイス（台湾華語）・本編無料　2027年3月発売予定",
         pitch3: "こんな二人をもっと見たい方へ", pitch4: "後日談DLCも、ちょうどこんな感じ。付き合ってからの甘々な日常です", again: "もう一度",
