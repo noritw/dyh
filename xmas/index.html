@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>心動除錯　聖誕特別短篇〈取材〉</title>
-<meta name="description" content="《心動除錯》聖誕特別短篇。聖誕節前，汪逸彤把紀天行拉去街上「取材」。免費、約 10 分鐘、全語音，手機也能玩。">
+<meta name="description" content="《心動除錯》聖誕特別短篇。聖誕節前，她把他拉去街上「取材」。免費、約 5 分鐘、全語音，手機也能玩。">
 <meta property="og:title" content="心動除錯　聖誕特別短篇〈取材〉">
-<meta property="og:description" content="《心動除錯》聖誕特別短篇。聖誕節前，汪逸彤把紀天行拉去街上「取材」。免費、約 10 分鐘、全語音，手機也能玩。">
+<meta property="og:description" content="《心動除錯》聖誕特別短篇。聖誕節前，她把他拉去街上「取材」。免費、約 5 分鐘、全語音，手機也能玩。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="心動除錯">
 <meta property="og:url" content="https://nori.tw/dyh/xmas/">
@@ -375,12 +375,12 @@ async function runScript() {
       case "se": playSe(s.name); break;
       case "wait": $("window").style.display = "none"; await sleep(s.sec); break;
       case "list": setList(s.state, s.sec); break;
-      case "game": stopVoice(); $("window").style.display = "none"; await runGame(); break;
+      case "game": stopVoice(); $("window").style.display = "none"; { const r = await runGame(), cut = r === "skip" || r === "escape"; track(cut ? "3-game-skip" : "3-game-done", cut ? "3 小遊戲略過" : "3 小遊戲玩完"); } break;
       case "end": break;
     }
   }
   stopVoice(); bgm(null, .5);
-  $("end").style.display = "flex"; $("fade").style.opacity = 0;
+  $("end").style.display = "flex"; $("fade").style.opacity = 0; track("4-end", "4 到結尾頁");
 }
 
 /* ---------- 取材小遊戲（Runtime/AnniversaryPhotoData.cs PhotoWorld、AnniversaryPhotoGame.cs） ---------- */
@@ -639,10 +639,31 @@ function draw() {
   if (icon) ctx.drawImage(icon, hover.x - S.cursorSize / 2, hover.y - S.cursorSize / 2, S.cursorSize, S.cursorSize);
 }
 
+/* ---------- 人數統計（GoatCounter，不用 cookie；README「人數統計」） ---------- */
+// 不載官方 count.js：它預設不算 iframe（itch.io），localStorage 被擋時還會出錯。這裡照它的格式直接送。
+const TRACK_SITE = "nori";   // pack_itch.py 會換成 "itch"
+const tracked = new Set();
+function track(step, title, event = true) {   // 每次載入、每個點只送一次；「再玩一次」不重算
+  if (tracked.has(step)) return; tracked.add(step);
+  try {
+    let ref = document.referrer;
+    try { ref = sessionStorage.getItem("xmasRef") ?? ref; if (localStorage.getItem("skipgc") === "t") return; } catch (e) { }
+    const q = new URLSearchParams({ p: `${event ? "" : "/"}${TRACK_SITE}/${step}/${lang}`, t: `${TRACK_SITE}｜${title}｜${lang}`, r: ref, s: screen.width, q: location.search, rnd: Math.random().toString(36).slice(2, 7) });
+    if (event) q.set("e", "true");
+    if (navigator.webdriver) q.set("b", "153");
+    const url = "https://noritw.goatcounter.com/count?" + q;
+    if (/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname) || location.protocol === "file:") { console.info("[track]", url); return; }
+    if (!(navigator.sendBeacon && navigator.sendBeacon(url))) new Image().src = url;
+  } catch (e) { }   // 統計失敗不能影響遊玩
+}
+if (location.hash === "#skip") try { localStorage.setItem("skipgc", "t"); } catch (e) { }   // 作者自己的瀏覽器開一次 #skip，之後不計
+for (const ev of ["click", "auxclick"]) document.querySelector("#end .btn.main").addEventListener(ev, () => track("5-steam", "5 按 Steam 按鈕"));
+track("1-open", "1 打開網頁", false);
+
 /* ---------- 開始 ---------- */
 document.querySelectorAll("[data-lang]").forEach(b => b.onclick = e => { e.stopPropagation(); lang = b.dataset.lang; applyLang(); });
 $("start").onclick = e => {
-  e.stopPropagation(); unlockAudio();
+  e.stopPropagation(); unlockAudio(); track("2-start", "2 按開始");
   $("title").style.display = "none";
   runScript();
 };
