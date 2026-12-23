@@ -77,16 +77,29 @@
   .credit { position: absolute; bottom: 34px; left: 0; right: 0; font-size: 26px; color: #9a9a9a; }
   .credit a { color: #b8b8b8; }
   /* 結尾卡：導流到 Steam 願望清單 */
-  #end { display: none; isolation: isolate; gap: 26px; background: #0a151b; overflow: hidden; }
+  #end { display: none; isolation: isolate; gap: 64px; padding-bottom: 60px; background: #0a151b; overflow: hidden; }
   #end::before { content: ""; position: absolute; inset: -40px; z-index: -1; filter: blur(16px);
     background: linear-gradient(rgba(8,18,24,.6), rgba(8,18,24,.85)), url(assets/img/ASAnniv_Selfie.webp) center / cover; }
-  #end .t3 { color: #ffd98a; }
-  #end .top { display: flex; align-items: center; justify-content: center; gap: 56px; }
-  #end #endLogo { width: 600px; }
-  #end #endQ { height: 400px; }
-  #end .pitch { font-size: 38px; line-height: 1.65; color: #fff; white-space: pre-line; }
-  #end .pitch b { color: #8fe3c8; font-weight: 700; }
-  #end .btn.main { font-size: 48px; font-weight: 700; padding: 22px 76px; margin-top: 8px; }
+  /* 左：Logo＋Q 版＋CV；右：介紹文字；兩區文字都靠左，按鈕在下方正中央（2026-12-24 作者） */
+  #end .cols { display: flex; align-items: center; justify-content: center; gap: 110px; text-align: left; }
+  #end #endLogo { display: block; width: 640px; }
+  #end .cast { display: flex; align-items: center; gap: 44px; margin-top: 34px; }
+  #end #endQ { height: 370px; }
+  /* CV 表：角色在左、配音員在右，像動畫片尾 */
+  #end .cv { display: grid; grid-template-columns: auto auto; column-gap: 40px; row-gap: 22px; align-items: baseline; white-space: nowrap; }
+  #end .cv i { grid-column: 1 / -1; font-style: normal; font-size: 32px; letter-spacing: .12em; color: #ffd98a; }
+  #end .cv small { font-size: 32px; color: #cfd8d6; }
+  #end .cv span { font-size: 42px; color: #fff; }
+  #end .about { width: 800px; }
+  #end .t3 { color: #ffd98a; margin-bottom: 56px; }
+  #end .pitch { font-size: 38px; line-height: 1.6; color: #fff; white-space: pre-line; }
+  #end .pitch + .pitch { margin-top: 48px; }
+  #end .pitch b { display: block; font-size: 42px; color: #8fe3c8; font-weight: 700; margin-bottom: 8px; }
+  #end .pitch span { display: block; }
+  :lang(en) #end .pitch b { font-size: 38px; }
+  :lang(en) #end .t3 { font-size: 32px; }
+  #end .btns { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  #end .btn.main { font-size: 48px; font-weight: 700; padding: 22px 76px; }
   #end #again { font-size: 30px; padding: 12px 44px; border-color: rgba(255,255,255,.4); }
 
   /* 畫面外的小按鈕 */
@@ -120,14 +133,22 @@
     <div class="credit">BGM：Hagali　<a href="https://hagall.info/" target="_blank" rel="noopener">https://hagall.info/</a></div>
   </div>
   <div id="end" class="card">
-    <div class="t3" data-t="thanks"></div>
-    <div class="top"><img id="endLogo" alt="Debug Your Heart"><img id="endQ" src="assets/img/xmas_q.webp" alt=""></div>
-    <div class="pitch"><b data-t="pitch1"></b>
-<span data-t="pitch2"></span></div>
-    <div class="pitch"><b data-t="pitch3"></b>
-<span data-t="pitch4"></span></div>
-    <a class="btn main" href="https://store.steampowered.com/app/4601900/Debug_Your_Heart/?utm_source=web_anniversary" target="_blank" rel="noopener" data-t="steam"></a>
-    <button class="btn" id="again" data-t="again"></button>
+    <div class="cols">
+      <div>
+        <img id="endLogo" alt="Debug Your Heart">
+        <div class="cast"><img id="endQ" src="assets/img/xmas_q.webp" alt="">
+          <div class="cv"><i>CV</i><small data-t="yt"></small><span>繾沫</span><small data-t="kt"></small><span>KCY</span></div></div>
+      </div>
+      <div class="about">
+        <div class="t3" data-t="thanks"></div>
+        <div class="pitch"><b data-t="pitch1"></b><span data-t="pitch2"></span></div>
+        <div class="pitch"><b data-t="pitch3"></b><span data-t="pitch4"></span></div>
+      </div>
+    </div>
+    <div class="btns">
+      <a class="btn main" href="https://store.steampowered.com/app/4601900/Debug_Your_Heart/?utm_source=web_anniversary" target="_blank" rel="noopener" data-t="steam"></a>
+      <button class="btn" id="again" data-t="again"></button>
+    </div>
     <div class="credit">BGM：Hagali　<a href="https://hagall.info/" target="_blank" rel="noopener">https://hagall.info/</a></div>
   </div>
 </div>
@@ -143,20 +164,20 @@ const stage = $("stage");
 const VW = 1920, VH = 1200;
 const UI = {
   zh: { sub: "心動除錯　一週年", title: "取材", note: "全語音　建議開聲音・橫向遊玩", when: "她是設計師，他是工程師，兩人都是做遊戲的。\n這是他們在一起之後的故事，沒玩過本篇也能看。", start: "開始", loading: "載入中…",
-        thanks: "謝謝你陪他們過一週年。", steam: "在 Steam 加入願望清單",
-        pitch1: "想知道他們是怎麼走到一起的？", pitch2: "《心動除錯》Steam 版　全語音・本篇免費　預計 2027 年 3 月上市",
-        pitch3: "喜歡今天這樣的兩個人？", pitch4: "後日談 DLC 就是這種感覺：在一起之後的全糖日常", again: "再玩一次",
+        thanks: "謝謝你和他們一起度過聖誕節。", steam: "在 Steam 加入願望清單",
+        pitch1: "第一次認識他們？", pitch2: "他們走到一起的故事，就在《心動除錯》本篇\nSteam 版全語音・本篇免費\n預計 2027 年 3 月上市",
+        pitch3: "已經玩過本篇？", pitch4: "後日談 DLC 還有更多像今天這樣的日子：\n在一起之後的全糖日常", again: "再玩一次",
         rotate: "把手機轉成橫向會比較好玩", rotateOk: "直接玩", kt: "紀天行", yt: "汪逸彤" },
   en: { sub: "Debug Your Heart — 1st Anniversary", title: "Field Research", note: "Fully voiced (Mandarin). Sound on, landscape recommended.",
-        when: "She's a designer. He's a programmer. They both make games.\nThis story is set after they became a couple. No need to play the main game first.", start: "Start", loading: "Loading…", thanks: "Thank you for spending the anniversary with them.",
+        when: "She's a designer. He's a programmer. They both make games.\nThis story is set after they became a couple. No need to play the main game first.", start: "Start", loading: "Loading…", thanks: "Thanks for spending Christmas with them.",
         steam: "Wishlist on Steam",
-        pitch1: "Want to know how these two got together?", pitch2: "Debug Your Heart on Steam: fully voiced in Mandarin, main story free. Planned for March 2027.",
-        pitch3: "Want more days like this one?", pitch4: "That's what the After Story DLC is: the sugar-sweet everyday life of a couple.", again: "Play again", rotate: "Turn your phone sideways for the best view.", rotateOk: "Play anyway",
+        pitch1: "New to these two?", pitch2: "Their love story starts in Debug Your Heart.\nMain story free on Steam, Mandarin voices.\nPlanned for March 2027.",
+        pitch3: "Already played the main story?", pitch4: "The After Story DLC has more days like this:\nthe sugar-sweet everyday life of a couple.", again: "Play again", rotate: "Turn your phone sideways for the best view.", rotateOk: "Play anyway",
         kt: "Kyle", yt: "Emillia" },
   ja: { sub: "Debug Your Heart　一周年", title: "取材", note: "フルボイス（台湾華語）　サウンドON・横画面推奨", when: "彼女はデザイナー、彼はプログラマー。二人ともゲームを作っています。\nこれは二人が付き合ったあとのお話。本編を知らなくても楽しめます。", start: "はじめる", loading: "読み込み中…",
-        thanks: "一周年を一緒に過ごしてくれてありがとう。", steam: "Steamでウィッシュリストに追加",
-        pitch1: "二人はどうやって恋人になったのか？", pitch2: "Steam版『Debug Your Heart』　フルボイス（台湾華語）・本編無料　2027年3月発売予定",
-        pitch3: "こんな二人をもっと見たい方へ", pitch4: "後日談DLCも、ちょうどこんな感じ。付き合ってからの甘々な日常です", again: "もう一度",
+        thanks: "二人とクリスマスを過ごしてくれてありがとう。", steam: "Steamでウィッシュリストに追加",
+        pitch1: "二人とは初めまして？", pitch2: "馴れ初めは『Debug Your Heart』本編で\nSteam版はフルボイス（台湾華語）・本編無料\n2027年3月発売予定",
+        pitch3: "本編はもうプレイ済み？", pitch4: "後日談DLCには、こんな日がもっと。\n付き合ってからの甘々な日常です", again: "もう一度",
         rotate: "横向きにすると遊びやすくなります", rotateOk: "このまま遊ぶ", kt: "紀天行", yt: "汪逸彤",
         langZh: "台湾華語", ruby: { kt: "ジー・ティエンシン", yt: "ワン・イートン" } },
 };
@@ -189,7 +210,9 @@ addEventListener("orientationchange", () => setTimeout(layout, 200));
 /* ---------- 素材載入 ---------- */
 const IMG = {};
 function loadImg(key, src) {
-  return new Promise(res => { const i = new Image(); i.onload = () => { IMG[key] = i; res(); }; i.onerror = () => { console.warn("missing", src); res(); };
+  return new Promise(res => { const i = new Image(); i.onload = () => { IMG[key] = i; res(); }; let left = 2;
+    i.onerror = () => { if (left-- > 0) setTimeout(() => i.src = src + "?r=" + left, 800); else { console.warn("missing", src); res(); } };   // 伺服器偶爾 503，重試兩次
+   
     i.src = src; });
 }
 const imageList = [["street", "assets/img/street.webp"], ["camera", "assets/img/camera.png"], ["left", "assets/img/left.png"],
