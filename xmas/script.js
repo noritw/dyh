@@ -81,8 +81,8 @@ window.ANNIV = {
   {
    "t": "line",
    "zh": "可是聖誕節是《心動除錯》一週年欸！",
-   "en": "But Christmas is Debug Your Heart's first anniversary!",
-   "ja": "でも、クリスマスは『Debug Your Heart』の一周年じゃん！",
+   "en": "But Christmas is the first anniversary of Debug Your Heart on itch.io!",
+   "ja": "でも、クリスマスは『Debug Your Heart』itch.io版の一周年じゃん！",
    "who": "yt",
    "yt": "Happy",
    "voice": "ANNIV_YT_003"
