@@ -81,7 +81,9 @@
   #end::before { content: ""; position: absolute; inset: -40px; z-index: -1; filter: blur(16px);
     background: linear-gradient(rgba(8,18,24,.6), rgba(8,18,24,.85)), url(assets/img/ASAnniv_Selfie.webp) center / cover; }
   #end .t3 { color: #ffd98a; }
-  #end img { width: 600px; }
+  #end .top { display: flex; align-items: center; justify-content: center; gap: 56px; }
+  #end #endLogo { width: 600px; }
+  #end #endQ { height: 400px; }
   #end .pitch { font-size: 38px; line-height: 1.65; color: #fff; white-space: pre-line; }
   #end .pitch b { color: #8fe3c8; font-weight: 700; }
   #end .btn.main { font-size: 48px; font-weight: 700; padding: 22px 76px; margin-top: 8px; }
@@ -119,7 +121,7 @@
   </div>
   <div id="end" class="card">
     <div class="t3" data-t="thanks"></div>
-    <img id="endLogo" alt="Debug Your Heart">
+    <div class="top"><img id="endLogo" alt="Debug Your Heart"><img id="endQ" src="assets/img/xmas_q.webp" alt=""></div>
     <div class="pitch"><b data-t="pitch1"></b>
 <span data-t="pitch2"></span></div>
     <div class="pitch"><b data-t="pitch3"></b>
