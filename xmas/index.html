@@ -228,7 +228,8 @@ function loadImg(key, src) {
     i.src = src; });
 }
 const imageList = [["street", "assets/img/street.webp"], ["camera", "assets/img/camera.png"], ["left", "assets/img/left.png"],
-  ["right", "assets/img/right.png"], ["spark", "assets/img/spark.png"]];
+  ["right", "assets/img/right.png"], ["spark", "assets/img/spark.png"],
+  ["ui_window", "assets/img/ui_window.webp"], ["ui_name", "assets/img/ui_name.webp"]];   // 只在 CSS 用到，不預載的話第一句會先出字、後出底板
 for (const k of ["YT_Room_Dusk", "ASAnnivStreetView", "ASAnniv_Photo_YT", "ASAnniv_Selfie", "ASAnniv_Album"]) imageList.push([k, `assets/img/${k}.webp`]);
 for (const e of ["Smile", "Question", "Pout", "Surprised", "Happy", "Silent"]) imageList.push(["yt_" + e, `assets/img/yt_${e}.webp`]);
 for (const e of ["Smile", "Question", "Pout"]) imageList.push(["game_yt_" + e, `assets/img/game_yt_${e}.webp`]);
