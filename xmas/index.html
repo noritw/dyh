@@ -20,19 +20,22 @@
 <meta name="twitter:card" content="summary_large_image">
 <style>
   @font-face { font-family: "Huninn Web"; src: url(assets/font/huninn.woff) format("woff"); font-display: swap; }
+  /* 日文版：小杉圓體（標點偏左下）；它沒有的字（彤、繾、—）和英數字用粉圓。瀏覽器只下載目前語言用到的字型 */
+  @font-face { font-family: "Kosugi Maru Web"; src: url(assets/font/kosugi-ja.woff) format("woff"); font-display: swap; }
+  @font-face { font-family: "Huninn Ja"; src: url(assets/font/huninn-ja.woff) format("woff"); font-display: swap; }
   :root { --font: "Huninn Web", "Noto Sans TC", "PingFang TC", "Hiragino Sans", "Microsoft JhengHei", "Yu Gothic", sans-serif; }
+  :root:lang(ja) { --font: "Kosugi Maru Web", "Huninn Ja", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: var(--font); color: #f3f6f2;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
   body { position: fixed; inset: 0; height: 100dvh; }
-  #stage { position: fixed; left: 0; top: 0; width: 1920px; height: 1200px; transform-origin: 0 0; overflow: hidden;
+  #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1200px; transform-origin: 0 0; overflow: hidden;
     background: #000; touch-action: none; cursor: default; }
   .layer { position: absolute; inset: 0; }
   .bgimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .bgimg.whole { object-fit: contain; background: #0f141e; }   /* 拍立得、相簿：整張留著不裁 */
-  #yt { position: absolute; left: 458px; top: calc(196px - var(--cut, 0px)); width: 1003px; height: 1003px; opacity: 0; pointer-events: none; }
+  #yt { position: absolute; left: 458px; top: 196px; width: 1003px; height: 1003px; opacity: 0; pointer-events: none; }
   #yt img { position: absolute; inset: 0; width: 100%; height: 100%; }
-  #game { position: absolute; inset: 0; width: 100%; height: 100%; display: none; touch-action: none; }
+  #game { position: absolute; inset: 0; width: 1920px; height: 1200px; display: none; touch-action: none; }
   #fade { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: #fff; }
 
   /* AVG 對話框：本篇 MessageWindowPrequel 的綠色版（紀天行視點），圖由 build.py 換色 */
@@ -78,12 +81,12 @@
   .credit { position: absolute; bottom: 34px; left: 0; right: 0; font-size: 26px; color: #9a9a9a; }
   .credit a { color: #b8b8b8; }
   /* 結尾卡：導流到 Steam 願望清單 */
-  #end { display: none; isolation: isolate; gap: calc(64px - var(--cut, 0px) * .5); padding-bottom: 60px; background: #0a151b; overflow: hidden; }
+  #end { display: none; isolation: isolate; gap: 64px; padding-bottom: 60px; background: #0a151b; overflow: hidden; }
   #end::before { content: ""; position: absolute; inset: -40px; z-index: -1; filter: blur(16px);
     background: linear-gradient(rgba(8,18,24,.6), rgba(8,18,24,.85)), url(assets/img/ASAnniv_Selfie.webp) center / cover; }
   /* 左：Logo＋Q 版＋CV；右：介紹文字；兩區文字都靠左，按鈕在下方正中央（2026-12-24 作者） */
   #end .cols { display: flex; align-items: center; justify-content: center; gap: 110px; text-align: left; }
-  #end #endLogo { display: block; width: calc(640px - var(--cut, 0px) * 1.2); }
+  #end #endLogo { display: block; width: 640px; }
   #end .cast { display: flex; align-items: center; gap: 44px; margin-top: 34px; }
   #end #endQ { height: 370px; }
   /* CV 表：角色在左、配音員在右，像動畫片尾 */
@@ -107,7 +110,6 @@
   #hud { position: fixed; bottom: max(8px, env(safe-area-inset-bottom)); right: max(8px, env(safe-area-inset-right)); display: flex; gap: 8px; z-index: 5; }
   #hud button { width: 38px; height: 38px; opacity: .75; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.45);
     color: #fff; font-size: 20px; cursor: pointer; padding: 0; line-height: 36px; }
-  #hud.tight { flex-direction: column; }
   #rotate { position: fixed; inset: 0; z-index: 6; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
     background: rgba(0,0,0,.88); text-align: center; font-size: 20px; padding: 30px; }
   #rotate .phone { width: 46px; height: 76px; border: 3px solid #fff; border-radius: 9px; animation: turn 2s ease-in-out infinite; }
@@ -163,9 +165,7 @@
 const D = window.ANNIV, G = D.game, S = G.settings;
 const $ = id => document.getElementById(id);
 const stage = $("stage");
-// 素材是 16:10（1920×1200）。畫面較寬時最多裁到 16:9（1080），上下各裁 cut，再寬才留左右黑邊
-const VW = 1920, FULL_H = 1200, MIN_H = 1080;
-let VH = FULL_H, cut = 0;
+const VW = 1920, VH = 1200;
 const UI = {
   zh: { sub: "心動除錯　聖誕特別短篇", title: "取材", note: "全語音　建議開聲音・橫向遊玩", when: "她是設計師，他是工程師，兩人都是做遊戲的。\n這是他們在一起之後的故事，沒玩過本篇也能看。", start: "開始", loading: "載入中…",
         thanks: "謝謝你和他們一起度過聖誕節。", steam: "在 Steam 加入願望清單",
@@ -187,6 +187,8 @@ const UI = {
 };
 let lang = (() => { const q = new URLSearchParams(location.search).get("lang"); if (UI[q]) return q;
   const n = (navigator.language || "").toLowerCase(); return n.startsWith("zh") ? "zh" : n.startsWith("ja") ? "ja" : "en"; })();
+const loadFonts = () => document.fonts ? Promise.all((lang === "ja" ? [["Kosugi Maru Web", "取材"], ["Huninn Ja", "彤"]] : [["Huninn Web", "取材"]])
+  .map(([f, t]) => document.fonts.load(`40px "${f}"`, t))).catch(() => {}) : null;   // canvas 也用同一套字
 function applyLang() {
   document.documentElement.lang = { zh: "zh-Hant-TW", en: "en", ja: "ja" }[lang];
   document.querySelectorAll("[data-t]").forEach(e => e.textContent = UI[lang][e.dataset.t]);
@@ -201,23 +203,15 @@ const T = zh => lang === "zh" ? zh : ((G.tr[zh] || {})[lang] || zh);   // Annive
 let scale = 1;
 function layout() {
   const w = innerWidth, h = innerHeight;
-  VH = Math.round(Math.max(MIN_H, Math.min(FULL_H, VW * h / w))); cut = (FULL_H - VH) / 2;
   scale = Math.min(w / VW, h / VH);
-  stage.style.height = VH + "px"; stage.style.setProperty("--cut", cut + "px");
-  $("hud").classList.toggle("tight", (w - 1740 * scale) / 2 < 100);   // 對話框旁邊放不下兩顆就改直排
-  // 置中也用同一組 w、h 算：Android 進全螢幕或轉向後 100dvh 可能還是舊值，靠 CSS 50% 會整個往下偏、切掉對話框
-  stage.style.transform = `translate(${(w - VW * scale) / 2}px, ${(h - VH * scale) / 2}px) scale(${scale})`;
+  stage.style.transform = `translate(${-VW * scale / 2}px, ${-VH * scale / 2}px) scale(${scale})`;
   const k = Math.min(2, Math.max(.5, scale * (devicePixelRatio || 1)));
-  if (Math.abs(k - canvasK) > .05 || VH !== canvasH) { canvasK = k; canvasH = VH; canvas.width = Math.round(VW * k); canvas.height = Math.round(VH * k); }
-  updateFsButton();
+  if (Math.abs(k - canvasK) > .05) { canvasK = k; canvas.width = Math.round(VW * k); canvas.height = Math.round(VH * k); }
 }
 const canvas = $("game"), ctx = canvas.getContext("2d");
-let canvasK = 0, canvasH = 0;
-// 尺寸有時在事件之後才更新完，隔一下再各補算一次
-function relayout() { layout(); setTimeout(layout, 200); setTimeout(layout, 800); }
-["resize", "orientationchange", "pageshow"].forEach(n => addEventListener(n, relayout));
-["fullscreenchange", "webkitfullscreenchange"].forEach(n => document.addEventListener(n, relayout));
-if (window.visualViewport) visualViewport.addEventListener("resize", relayout);
+let canvasK = 0;
+addEventListener("resize", layout);
+addEventListener("orientationchange", () => setTimeout(layout, 200));
 
 /* ---------- 素材載入 ---------- */
 const IMG = {};
@@ -228,15 +222,14 @@ function loadImg(key, src) {
     i.src = src; });
 }
 const imageList = [["street", "assets/img/street.webp"], ["camera", "assets/img/camera.png"], ["left", "assets/img/left.png"],
-  ["right", "assets/img/right.png"], ["spark", "assets/img/spark.png"],
-  ["ui_window", "assets/img/ui_window.webp"], ["ui_name", "assets/img/ui_name.webp"]];   // 只在 CSS 用到，不預載的話第一句會先出字、後出底板
+  ["right", "assets/img/right.png"], ["spark", "assets/img/spark.png"]];
 for (const k of ["YT_Room_Dusk", "ASAnnivStreetView", "ASAnniv_Photo_YT", "ASAnniv_Selfie", "ASAnniv_Album"]) imageList.push([k, `assets/img/${k}.webp`]);
 for (const e of ["Smile", "Question", "Pout", "Surprised", "Happy", "Silent"]) imageList.push(["yt_" + e, `assets/img/yt_${e}.webp`]);
 for (const e of ["Smile", "Question", "Pout"]) imageList.push(["game_yt_" + e, `assets/img/game_yt_${e}.webp`]);
 for (const n of D.icons) imageList.push(["kt_" + n, `assets/img/kt_${n}.webp`]);
 let ready = false;
-const fontReady = document.fonts ? document.fonts.load('40px "Huninn Web"', "取材").catch(() => {}) : null;   // canvas 也用同一套字
-Promise.all([fontReady, ...imageList.map(([k, s]) => loadImg(k, s))]).then(() => { ready = true; $("start").disabled = false; applyLang(); });
+document.documentElement.lang = { zh: "zh-Hant-TW", en: "en", ja: "ja" }[lang];   // 先設好，才不會先下載別的語言的字型
+Promise.all([loadFonts(), ...imageList.map(([k, s]) => loadImg(k, s))]).then(() => { ready = true; $("start").disabled = false; applyLang(); });
 
 /* ---------- 聲音（Web Audio；iOS 要在第一次點擊時解鎖） ---------- */
 let ac = null, master = null, muted = false;
@@ -283,13 +276,7 @@ document.addEventListener("visibilitychange", () => { if (!ac) return; if (docum
 /* ---------- 全螢幕、直式提示 ---------- */
 const fsTarget = document.documentElement;
 const canFs = !!(fsTarget.requestFullscreen || fsTarget.webkitRequestFullscreen);
-const browserFs = matchMedia("(display-mode: fullscreen)");
-// 用 F11 進的全螢幕，網頁沒有權限退出，按鈕按了不會有反應，所以先藏起來
-function updateFsButton() {
-  const byPage = document.fullscreenElement || document.webkitFullscreenElement;
-  $("fs").style.display = !canFs || (browserFs.matches && !byPage) ? "none" : "";
-}
-if (browserFs.addEventListener) browserFs.addEventListener("change", updateFsButton);
+if (!canFs) $("fs").style.display = "none";
 function toggleFs() {
   const on = document.fullscreenElement || document.webkitFullscreenElement;
   if (on) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
@@ -302,11 +289,10 @@ $("rotateOk").onclick = () => document.body.classList.remove("ask-rotate");
 /* ---------- AVG ---------- */
 const sleep = s => new Promise(r => setTimeout(r, s * 1000));
 let waitingClick = null, typing = null;
-const WHOLE = new Set(["ASAnniv_Photo_YT", "ASAnniv_Album"]);
 function setBg(key, sec) {
   const bg = $("bg"), old = [...bg.children];
   if (!key) { old.forEach(o => { o.style.transition = `opacity ${sec}s`; o.style.opacity = 0; setTimeout(() => o.remove(), sec * 1000 + 50); }); return; }
-  const i = document.createElement("img"); i.className = "bgimg" + (WHOLE.has(key) ? " whole" : ""); i.src = `assets/img/${key}.webp`; i.style.opacity = sec > 0 ? 0 : 1;
+  const i = document.createElement("img"); i.className = "bgimg"; i.src = `assets/img/${key}.webp`; i.style.opacity = sec > 0 ? 0 : 1;
   bg.appendChild(i);
   if (sec > 0) { i.getBoundingClientRect(); i.style.transition = `opacity ${sec}s`; i.style.opacity = 1; }
   setTimeout(() => old.forEach(o => o.remove()), sec * 1000 + 50);
@@ -484,21 +470,17 @@ let gameOn = false, W = null, gameDone = null;
 let hover = { x: VW / 2, y: VH / 2 }, touchMode = false, mouseInside = false, focused = document.hasFocus();
 let pressed = false, dragged = false, arrow = 0, down = null, last = null, heardLine = null, heardLineTime = 0, lastFrame = 0;
 const keys = new Set();
-const toScreen = r => [r[0] - W.scroll, r[1] - cut, r[2], r[3]];
-// 裁掉上下時：清單、略過貼上緣不動；箭頭、照片跟著置中；對白、進度條貼下緣
-const up = (r, d) => [r[0], r[1] - d, r[2], r[3]];
-const U = { get leftArrow() { return up(S.leftArrow, cut); }, get rightArrow() { return up(S.rightArrow, cut); }, get photoRect() { return up(S.photoRect, cut); },
-  get dialogueRect() { return up(S.dialogueRect, cut * 2); }, get progressRect() { return up(S.progressRect, cut * 2); } };
+const toScreen = r => [r[0] - W.scroll, r[1], r[2], r[3]];
 const inside = p => p.x >= 0 && p.y >= 0 && p.x < VW && p.y < VH;
-const uiBlocks = p => inRect(S.checklistRect, p) || inRect(S.skipRect, p) || (W.lineTime > 0 && inRect(U.dialogueRect, p));
+const uiBlocks = p => inRect(S.checklistRect, p) || inRect(S.skipRect, p) || (W.lineTime > 0 && inRect(S.dialogueRect, p));
 const leftVisible = () => gameOn && W.scroll > 0;
 const rightVisible = () => gameOn && W.scroll < maxScroll();
-const arrowAt = p => inRect(U.leftArrow, p) ? (leftVisible() ? -1 : 0) : inRect(U.rightArrow, p) ? (rightVisible() ? 1 : 0) : 0;
+const arrowAt = p => inRect(S.leftArrow, p) ? (leftVisible() ? -1 : 0) : inRect(S.rightArrow, p) ? (rightVisible() ? 1 : 0) : 0;
 function cursorAt(p) {
   if (!gameOn || W.busy || !inside(p) || uiBlocks(p)) return null;
-  if (inRect(U.leftArrow, p) || p.x < S.edgeWidth) return leftVisible() ? "left" : null;
-  if (inRect(U.rightArrow, p) || p.x > S.viewSize[0] - S.edgeWidth) return rightVisible() ? "right" : null;
-  const w = { x: p.x + W.scroll, y: p.y + cut };
+  if (inRect(S.leftArrow, p) || p.x < S.edgeWidth) return leftVisible() ? "left" : null;
+  if (inRect(S.rightArrow, p) || p.x > S.viewSize[0] - S.edgeWidth) return rightVisible() ? "right" : null;
+  const w = { x: p.x + W.scroll, y: p.y };
   if (inRect(S.actorHit, w)) return W.count === W.taken.length ? "camera" : null;
   for (let i = 0; i < G.targets.length; i++) if (targetHas(G.targets[i], w)) return W.taken[i] ? null : "camera";
   for (const m of G.mistakes) if (targetHas(m, w)) return "camera";
@@ -522,11 +504,11 @@ function pointer(p) {
   if (!gameOn || !inside(p)) return;
   if (inRect(S.skipRect, p)) { closeGame("skip"); return; }
   if (W.busy) return;
-  if (inRect(U.leftArrow, p)) { if (leftVisible()) W.doScroll(-S.wheelSpeed); return; }
-  if (inRect(U.rightArrow, p)) { if (rightVisible()) W.doScroll(S.wheelSpeed); return; }
-  if (inRect(S.checklistRect, p) || (W.lineTime > 0 && inRect(U.dialogueRect, p))) return;
+  if (inRect(S.leftArrow, p)) { if (leftVisible()) W.doScroll(-S.wheelSpeed); return; }
+  if (inRect(S.rightArrow, p)) { if (rightVisible()) W.doScroll(S.wheelSpeed); return; }
+  if (inRect(S.checklistRect, p) || (W.lineTime > 0 && inRect(S.dialogueRect, p))) return;
   const before = W.busy;
-  if (inRect(toScreen(S.actorHit), p)) W.clickActor(); else W.clickStreet({ x: p.x + W.scroll, y: p.y + cut });
+  if (inRect(toScreen(S.actorHit), p)) W.clickActor(); else W.clickStreet({ x: p.x + W.scroll, y: p.y });
   if (!before && W.busy) playBuf(seBuf.AnnivShutter, S.soundVolume);
 }
 function logical(e) { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * VW, y: (e.clientY - r.top) / r.height * VH }; }
@@ -612,10 +594,10 @@ function outlineRect(r) { const w = S.outlineWidth, c = rgba(S.hintColor);
   panel([r[0], r[1], r[2], w], c); panel([r[0], r[1] + r[3] - w, r[2], w], c); panel([r[0], r[1], w, r[3]], c); panel([r[0] + r[2] - w, r[1], w, r[3]], c); }
 function draw() {
   ctx.setTransform(canvasK, 0, 0, canvasK, 0, 0);
-  ctx.fillStyle = "#0f141e"; ctx.fillRect(0, 0, VW, VH);
-  if (W.final) { const f = fit([0, 0, VW, VH], VW, FULL_H); ctx.drawImage(IMG.ASAnniv_Photo_YT, f[0], f[1], f[2], f[3]); }
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, VW, VH);
+  if (W.final) ctx.drawImage(IMG.ASAnniv_Photo_YT, 0, 0, VW, VH);
   else {
-    ctx.drawImage(IMG.street, -W.scroll, -cut, S.streetSize[0], S.streetSize[1]);
+    ctx.drawImage(IMG.street, -W.scroll, 0, S.streetSize[0], S.streetSize[1]);
     const sh = toScreen(S.actorShadow);   // 腳下淡影子
     const grd = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); grd.addColorStop(0, rgba(S.shadowTint)); grd.addColorStop(1, "rgba(0,0,0,0)");
     ctx.save(); ctx.translate(sh[0] + sh[2] / 2, sh[1] + sh[3] / 2); ctx.scale(sh[2] / 2, sh[3] / 2); ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 7); ctx.fill(); ctx.restore();
@@ -624,7 +606,7 @@ function draw() {
     if (im) { const f = fit(ar, im.width, im.height); ctx.drawImage(im, f[0], f[1], f[2], f[3]); }
     if (W.outline(touchMode)) outlineRect(toScreen(S.actorHit));
     if (touchMode && IMG.spark) for (let i = 0; i < G.targets.length; i++) if (W.spark(i)) {
-      const h = G.targets[i].hit, p = { x: h[0] + h[2] / 2 - W.scroll, y: h[1] + h[3] / 2 - cut };
+      const h = G.targets[i].hit, p = { x: h[0] + h[2] / 2 - W.scroll, y: h[1] + h[3] / 2 };
       if (inside(p) && !uiBlocks(p) && !inRect(ar, p)) ctx.drawImage(IMG.spark, p.x - S.targetSparkSize / 2, p.y - S.targetSparkSize / 2, S.targetSparkSize, S.targetSparkSize);
     }
     const pc = rgba(S.panelColor);
@@ -632,15 +614,15 @@ function draw() {
     label([S.checklistRect[0] + S.checklistPadding, S.checklistRect[1], S.checklistRect[2], S.checklistHeaderHeight], T("取材清單"), S.titleSize);
     for (let i = 0; i < W.taken.length; i++) label(row(i), (W.taken[i] ? "✓  " : "□  ") + T(G.targets[i].name), S.checklistSize);
     label(row(W.taken.length), "□  " + T("？？？"), S.checklistSize);
-    if (leftVisible()) { panel(U.leftArrow, pc); label(U.leftArrow, "‹", S.arrowSize, true); }
-    if (rightVisible()) { panel(U.rightArrow, pc); label(U.rightArrow, "›", S.arrowSize, true); }
+    if (leftVisible()) { panel(S.leftArrow, pc); label(S.leftArrow, "‹", S.arrowSize, true); }
+    if (rightVisible()) { panel(S.rightArrow, pc); label(S.rightArrow, "›", S.arrowSize, true); }
     panel(S.skipRect, pc); label(S.skipRect, T("略過"), S.checklistSize, true);
-    panel(U.progressRect, pc);
-    const pw = U.progressRect[2] * S.viewSize[0] / S.streetSize[0];
-    panel([U.progressRect[0] + W.scroll / S.streetSize[0] * U.progressRect[2], U.progressRect[1], pw, U.progressRect[3]], rgba(S.hintColor));
+    panel(S.progressRect, pc);
+    const pw = S.progressRect[2] * S.viewSize[0] / S.streetSize[0];
+    panel([S.progressRect[0] + W.scroll / S.streetSize[0] * S.progressRect[2], S.progressRect[1], pw, S.progressRect[3]], rgba(S.hintColor));
     if (W.photoTime > 0 && W.photoIndex >= 0) {
       const crop = G.targets[W.photoIndex].crop, shrink = 1 - clamp01(W.photoTime / Math.max(.01, S.shrinkSeconds));
-      const dst = row(W.photoIndex), f = framed(U.photoRect, crop[2], crop[3], S.photoBorder);
+      const dst = row(W.photoIndex), f = framed(S.photoRect, crop[2], crop[3], S.photoBorder);
       const r = [f[0] + (dst[0] - f[0]) * shrink, f[1] + (dst[1] - f[1]) * shrink, f[2] + (dst[2] - f[2]) * shrink, f[3] + (dst[3] - f[3]) * shrink];
       ctx.save(); ctx.translate(r[0] + r[2] / 2, r[1] + r[3] / 2); ctx.rotate(S.photoAngle * (1 - shrink) * Math.PI / 180); ctx.translate(-r[0] - r[2] / 2, -r[1] - r[3] / 2);
       ctx.shadowColor = "rgba(0,0,0,.4)"; ctx.shadowBlur = 24 * (1 - shrink); panel(r, "#fff"); ctx.shadowBlur = 0;
@@ -650,7 +632,7 @@ function draw() {
       ctx.restore();
     }
     if (W.lineTime > 0 && W.lineId) {
-      const l = G.lines[W.lineId], d = U.dialogueRect; panel(d, pc);
+      const l = G.lines[W.lineId], d = S.dialogueRect; panel(d, pc);
       const id = l.who === "紀天行" ? "kt" : "yt", yomi = (UI[lang].ruby || {})[id], who = UI[lang][id] + (yomi ? `（${yomi}）` : "");
       label([d[0] + S.checklistPadding, d[1], d[2] - S.checklistPadding * 2, d[3]], who + "\n" + T(l.text), S.dialogueSize);
     }
@@ -685,7 +667,7 @@ for (const ev of ["click", "auxclick"]) document.querySelector("#end .btn.main")
 track("1-open", "1 打開網頁", false);
 
 /* ---------- 開始 ---------- */
-document.querySelectorAll("[data-lang]").forEach(b => b.onclick = e => { e.stopPropagation(); lang = b.dataset.lang; applyLang(); });
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = e => { e.stopPropagation(); lang = b.dataset.lang; applyLang(); loadFonts(); });
 $("start").onclick = e => {
   e.stopPropagation(); unlockAudio(); track("2-start", "2 按開始");
   $("title").style.display = "none";
